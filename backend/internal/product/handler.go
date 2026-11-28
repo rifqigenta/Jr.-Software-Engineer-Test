@@ -78,7 +78,15 @@ func (h *Handler) list(w http.ResponseWriter, r *http.Request) {
 		limit = 100
 	}
 
-	products, total, err := h.repo.List(r.Context(), strings.TrimSpace(q.Get("search")), page, limit)
+	status := q.Get("status")
+	switch status {
+	case "", "all", "active", "inactive", "low":
+	default:
+		badRequest(w, "status must be one of: all, active, inactive, low")
+		return
+	}
+
+	products, total, err := h.repo.List(r.Context(), strings.TrimSpace(q.Get("search")), status, page, limit)
 	if err != nil {
 		httpx.ServerError(w, err)
 		return

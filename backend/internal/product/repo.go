@@ -43,18 +43,29 @@ func pgCode(err error) string {
 
 var likeEscaper = strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)
 
-func (r *Repo) List(ctx context.Context, search string, page, limit int) ([]Product, int, error) {
+func statusClause(status string) string {
+	switch status {
+	case "active":
+		return " AND is_active"
+	case "inactive":
+		return " AND NOT is_active"
+	case "low":
+		return " AND stock <= 10"
+	}
+	return ""
+}
+
+func (r *Repo) List(ctx context.Context, search, status string, page, limit int) ([]Product, int, error) {
 	pattern := "%" + likeEscaper.Replace(search) + "%"
+	filter := ` WHERE (sku ILIKE $1 OR name ILIKE $1)` + statusClause(status)
 
 	var total int
-	err := r.pool.QueryRow(ctx,
-		`SELECT COUNT(*) FROM products WHERE sku ILIKE $1 OR name ILIKE $1`, pattern).Scan(&total)
-	if err != nil {
+	if err := r.pool.QueryRow(ctx, `SELECT COUNT(*) FROM products`+filter, pattern).Scan(&total); err != nil {
 		return nil, 0, err
 	}
 
 	rows, err := r.pool.Query(ctx,
-		selectProduct+` WHERE p.sku ILIKE $1 OR p.name ILIKE $1 ORDER BY p.id LIMIT $2 OFFSET $3`,
+		selectProduct+filter+` ORDER BY p.id LIMIT $2 OFFSET $3`,
 		pattern, limit, (page-1)*limit)
 	if err != nil {
 		return nil, 0, err
