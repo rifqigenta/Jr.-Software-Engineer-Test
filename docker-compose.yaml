@@ -8,7 +8,7 @@ services:
       POSTGRES_PASSWORD: stockflow_dev
       POSTGRES_DB: stockflow
     ports:
-      - "5433:5432"
+      - "5434:5432"
     volumes:
       - stockflow_data:/var/lib/postgresql/data
 

@@ -1,0 +1,1 @@
+TRUNCATE sales_order_items, sales_orders, stock_movements, products RESTART IDENTITY;
