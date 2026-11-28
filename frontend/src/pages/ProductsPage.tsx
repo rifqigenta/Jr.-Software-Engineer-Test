@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { listProducts } from "../api/client";
-import type { ProductList, ProductStatusFilter } from "../api/types";
+import type { Product, ProductList, ProductStatusFilter } from "../api/types";
 import StatusBadge from "../components/StatusBadge";
+import SummaryCards from "../components/SummaryCards";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { formatRupiah, timeAgo } from "../lib/format";
 import { productStatus } from "../lib/stock";
+import AdjustStockModal from "../components/AdjustStockModal";
 
 const PAGE_SIZE = 10;
 const SEARCH_DEBOUNCE_MS = 400;
@@ -24,6 +26,7 @@ export default function ProductsPage() {
   const [status, setStatus] = useState<ProductStatusFilter>("all");
   const [reloadCount, setReloadCount] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
+  const [adjusting, setAdjusting] = useState<Product | null>(null);
 
   const scope = `${status}|${debouncedSearch}`;
   const [pageState, setPageState] = useState({ page: 1, scope });
@@ -59,6 +62,7 @@ export default function ProductsPage() {
   return (
     <section>
       <h1>Products</h1>
+      <SummaryCards refreshKey={reloadCount} />
 
       <div className='toolbar'>
         <input type='search' placeholder='Search SKU or name…' aria-label='Search products' value={searchText} onChange={(e) => setSearchText(e.target.value)} />
@@ -110,7 +114,7 @@ export default function ProductsPage() {
                   </td>
                   <td title={p.last_movement_at ?? undefined}>{timeAgo(p.last_movement_at)}</td>
                   <td>
-                    <button type='button' disabled title='Available in Phase 8'>
+                    <button type='button' onClick={() => setAdjusting(p)}>
                       Adjust
                     </button>
                   </td>
@@ -133,6 +137,16 @@ export default function ProductsPage() {
             Next
           </button>
         </div>
+      )}
+      {adjusting !== null && (
+        <AdjustStockModal
+          product={adjusting}
+          onClose={() => setAdjusting(null)}
+          onSaved={() => {
+            setAdjusting(null);
+            setReloadCount((c) => c + 1);
+          }}
+        />
       )}
     </section>
   );

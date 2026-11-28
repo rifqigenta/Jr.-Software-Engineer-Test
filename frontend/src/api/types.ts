@@ -92,3 +92,10 @@ export interface ApiErrorBody {
 export interface Health {
   status: string;
 }
+
+export interface InventorySummary {
+  total_products: number;
+  active_products: number;
+  total_stock_value: number;
+  low_stock_count: number;
+}

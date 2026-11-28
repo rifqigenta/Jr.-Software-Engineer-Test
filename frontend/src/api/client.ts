@@ -70,6 +70,19 @@ export function listProducts(params: ListProductsParams = {}): Promise<ProductLi
   return request<ProductList>("GET", `/products${qs ? `?${qs}` : ""}`);
 }
 
+const ALL_PAGE_SIZE = 100;
+
+export async function listAllProducts(): Promise<{ products: Product[]; total: number }> {
+  const first = await listProducts({ page: 1, limit: ALL_PAGE_SIZE });
+  const products = [...first.data];
+  const pages = Math.ceil(first.total / ALL_PAGE_SIZE);
+  for (let page = 2; page <= pages; page++) {
+    const next = await listProducts({ page, limit: ALL_PAGE_SIZE });
+    products.push(...next.data);
+  }
+  return { products, total: first.total };
+}
+
 export function createProduct(input: ProductInput): Promise<Product> {
   return request<Product>("POST", "/products", input);
 }
