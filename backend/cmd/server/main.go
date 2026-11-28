@@ -13,6 +13,8 @@ import (
 	"stockflow/backend/internal/config"
 	"stockflow/backend/internal/db"
 	"stockflow/backend/internal/httpx"
+	"stockflow/backend/internal/order"
+	"stockflow/backend/internal/product"
 )
 
 func main() {
@@ -42,6 +44,9 @@ func main() {
 		}
 		httpx.WriteJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 	})
+
+	product.NewHandler(product.NewRepo(pool)).Register(mux)
+	order.NewHandler(order.NewRepo(pool)).Register(mux)
 
 	srv := &http.Server{
 		Addr:              ":" + cfg.Port,

@@ -8,7 +8,6 @@ type Config struct {
 	MigrationsDir string
 }
 
-// Load membaca env var; jika kosong dipakai default untuk development lokal.
 func Load() Config {
 	return Config{
 		Port:          getenv("PORT", "8080"),

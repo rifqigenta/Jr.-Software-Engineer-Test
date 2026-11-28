@@ -12,7 +12,6 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-// Connect membuat connection pool dan memastikan database bisa dihubungi.
 func Connect(ctx context.Context, databaseURL string) (*pgxpool.Pool, error) {
 	pool, err := pgxpool.New(ctx, databaseURL)
 	if err != nil {
@@ -25,7 +24,6 @@ func Connect(ctx context.Context, databaseURL string) (*pgxpool.Pool, error) {
 	return pool, nil
 }
 
-// Migrate menjalankan semua file *.up.sql yang belum diterapkan (termasuk seed).
 func Migrate(databaseURL, migrationsDir string) error {
 	url := strings.Replace(databaseURL, "postgres://", "pgx5://", 1)
 	m, err := migrate.New("file://"+migrationsDir, url)

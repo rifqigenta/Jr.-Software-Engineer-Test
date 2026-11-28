@@ -20,9 +20,18 @@ func WriteJSON(w http.ResponseWriter, status int, v any) {
 	}
 }
 
-// WriteError mengirim format error seragam: {"error": {"code","message","details"}}.
 func WriteError(w http.ResponseWriter, status int, code, message string, details map[string]any) {
 	WriteJSON(w, status, map[string]errorBody{
 		"error": {Code: code, Message: message, Details: details},
 	})
+}
+
+func DecodeJSON(w http.ResponseWriter, r *http.Request, dst any) error {
+	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
+	return json.NewDecoder(r.Body).Decode(dst)
+}
+
+func ServerError(w http.ResponseWriter, err error) {
+	log.Printf("internal error: %v", err)
+	WriteError(w, http.StatusInternalServerError, "INTERNAL_ERROR", "internal server error", nil)
 }

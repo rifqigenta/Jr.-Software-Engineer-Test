@@ -1,4 +1,3 @@
--- Produk (stock diisi dari movements di bawah supaya selalu konsisten)
 INSERT INTO products (sku, name, price, is_active) VALUES
     ('SKU001', 'Kopi Arabica Gayo 250g',        85000, TRUE),
     ('SKU002', 'Teh Hijau Premium 100g',        45000, TRUE),
@@ -13,7 +12,6 @@ INSERT INTO products (sku, name, price, is_active) VALUES
     ('SKU011', 'Botol Minum Stainless 500ml',   65000, FALSE),
     ('SKU012', 'Lampu LED 12W',                 22000, TRUE);
 
--- Order contoh (asumsi DB baru: id order = 1, 2, 3)
 INSERT INTO sales_orders (customer, status, total, created_at, cancelled_at) VALUES
     ('Budi Santoso',   'CREATED',   281000, now() - interval '5 days', NULL),
     ('Siti Rahma',     'CREATED',   154000, now() - interval '3 days', NULL),
@@ -31,7 +29,6 @@ FROM (VALUES
 JOIN sales_orders o ON o.customer = v.customer
 JOIN products p ON p.sku = v.sku;
 
--- Riwayat stok: stok awal, pengurangan karena order, pengembalian karena cancel
 INSERT INTO stock_movements (product_id, type, qty, note, created_at)
 SELECT p.id, v.type, v.qty, v.note, now() - v.ago
 FROM (VALUES
@@ -55,7 +52,6 @@ FROM (VALUES
 ) AS v(sku, type, qty, note, ago)
 JOIN products p ON p.sku = v.sku;
 
--- Hitung stok akhir dari movements
 UPDATE products p
 SET stock = COALESCE((
     SELECT SUM(CASE WHEN m.type = 'in' THEN m.qty ELSE -m.qty END)
